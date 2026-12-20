@@ -143,7 +143,7 @@ jobs:
       - name: Generate SBOM
         run: |
           syft dir:. \
-            -o cyclonedx-json=rustdesk.sbom.json
+            -o cyclonedx-json=Soporte-Remoto-VS-${{ env.VERSION }}.sbom.json
 
       - name: Publish Release
         uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844 # v1
@@ -152,7 +152,7 @@ jobs:
           prerelease: true
           tag_name: ${{ env.TAG_NAME }}
           files: |
-            rustdesk.sbom.json
+            Soporte-Remoto-VS-${{ env.VERSION }}.sbom.json
 
   generate-bridge:
     needs: [validate-update-metadata-keys]
@@ -672,6 +672,13 @@ jobs:
           path: ./SignOutput/rustdesk-${{ env.VERSION }}-${{ matrix.job.arch }}.msi
           if-no-files-found: error
 
+      - name: Prepare branded Windows downloads
+        if: env.UPLOAD_ARTIFACT == 'true' && env.PUBLISH_UPDATE_METADATA != 'true'
+        shell: pwsh
+        run: |
+          Copy-Item "./SignOutput/rustdesk-${{ env.VERSION }}-${{ matrix.job.arch }}.exe" "./SignOutput/Soporte-Remoto-VS-${{ env.VERSION }}-${{ matrix.job.arch }}.exe"
+          Copy-Item "./SignOutput/rustdesk-${{ env.VERSION }}-${{ matrix.job.arch }}.msi" "./SignOutput/Soporte-Remoto-VS-${{ env.VERSION }}-${{ matrix.job.arch }}.msi"
+
       - name: Publish Release
         uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844 # v1
         if: env.UPLOAD_ARTIFACT == 'true' && env.PUBLISH_UPDATE_METADATA != 'true'
@@ -679,8 +686,8 @@ jobs:
           prerelease: true
           tag_name: ${{ env.TAG_NAME }}
           files: |
-            ./SignOutput/rustdesk-*.msi
-            ./SignOutput/rustdesk-*.exe
+            ./SignOutput/Soporte-Remoto-VS-*.msi
+            ./SignOutput/Soporte-Remoto-VS-*.exe
 
   # The fallback for the flutter version, we use Sciter for 32bit Windows.
   build-for-windows-sciter:
@@ -900,6 +907,12 @@ jobs:
           path: ./SignOutput/rustdesk-${{ env.VERSION }}-${{ matrix.job.arch }}-sciter.exe
           if-no-files-found: error
 
+      - name: Prepare branded Windows Sciter download
+        if: env.UPLOAD_ARTIFACT == 'true' && env.PUBLISH_UPDATE_METADATA != 'true'
+        shell: pwsh
+        run: |
+          Copy-Item "./SignOutput/rustdesk-${{ env.VERSION }}-${{ matrix.job.arch }}-sciter.exe" "./SignOutput/Soporte-Remoto-VS-${{ env.VERSION }}-${{ matrix.job.arch }}-sciter.exe"
+
       - name: Publish Release
         uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844 # v1
         if: env.UPLOAD_ARTIFACT == 'true' && env.PUBLISH_UPDATE_METADATA != 'true'
@@ -907,7 +920,7 @@ jobs:
           prerelease: true
           tag_name: ${{ env.TAG_NAME }}
           files: |
-            ./SignOutput/rustdesk-*.exe
+            ./SignOutput/Soporte-Remoto-VS-*-sciter.exe
 
   build-rustdesk-ios:
     if: ${{ inputs.upload-artifact }}
@@ -1347,12 +1360,15 @@ jobs:
 
       - name: Publish DMG package
         if: env.UPLOAD_ARTIFACT == 'true' && env.PUBLISH_UPDATE_METADATA != 'true'
+        run: cp "rustdesk-${{ env.VERSION }}-${{ matrix.job.arch }}.dmg" "Soporte-Remoto-VS-${{ env.VERSION }}-${{ matrix.job.arch }}.dmg"
+
+      - name: Publish branded DMG package
+        if: env.UPLOAD_ARTIFACT == 'true' && env.PUBLISH_UPDATE_METADATA != 'true'
         uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844 # v1
         with:
           prerelease: true
           tag_name: ${{ env.TAG_NAME }}
-          files: |
-            rustdesk*-${{ matrix.job.arch }}.dmg
+          files: Soporte-Remoto-VS-${{ env.VERSION }}-${{ matrix.job.arch }}.dmg
 
   publish-signed-update-metadata:
     needs: [build-for-windows-flutter, build-for-windows-sciter, build-for-macOS]
@@ -1873,12 +1889,24 @@ jobs:
           # env.ANDROID_SIGN_TOOL_VERSION is set by Step "Setup sign tool version variable"
           BUILD_TOOLS_VERSION: ${{ env.ANDROID_SIGN_TOOL_VERSION }}
 
+      - name: Prepare branded APK download
+        if: env.UPLOAD_ARTIFACT == 'true'
+        shell: bash
+        env:
+          SIGNED_APK: ${{ steps.sign-rustdesk.outputs.signedReleaseFile }}
+        run: |
+          if [ -n "$SIGNED_APK" ]; then
+            cp "$SIGNED_APK" "signed-apk/Soporte-Remoto-VS-${{ env.VERSION }}-${{ matrix.job.arch }}.apk"
+          else
+            cp "signed-apk/rustdesk-${{ env.VERSION }}-${{ matrix.job.arch }}.apk" "signed-apk/Soporte-Remoto-VS-${{ env.VERSION }}-${{ matrix.job.arch }}.apk"
+          fi
+
       - name: Upload Artifacts
         if: env.ANDROID_SIGNING_KEY != null && env.UPLOAD_ARTIFACT == 'true'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: rustdesk-${{ env.VERSION }}-${{ matrix.job.arch }}.apk
-          path: ${{steps.sign-rustdesk.outputs.signedReleaseFile}}
+          name: Soporte-Remoto-VS-${{ env.VERSION }}-${{ matrix.job.arch }}.apk
+          path: signed-apk/Soporte-Remoto-VS-${{ env.VERSION }}-${{ matrix.job.arch }}.apk
 
       - name: Publish signed apk package
         if: env.ANDROID_SIGNING_KEY != null && env.UPLOAD_ARTIFACT == 'true'
@@ -1887,7 +1915,7 @@ jobs:
           prerelease: true
           tag_name: ${{ env.TAG_NAME }}
           files: |
-            ${{steps.sign-rustdesk.outputs.signedReleaseFile}}
+            signed-apk/Soporte-Remoto-VS-${{ env.VERSION }}-${{ matrix.job.arch }}.apk
 
       - name: Publish unsigned apk package
         if: env.ANDROID_SIGNING_KEY == null && env.UPLOAD_ARTIFACT == 'true'
@@ -1896,7 +1924,7 @@ jobs:
           prerelease: true
           tag_name: ${{ env.TAG_NAME }}
           files: |
-            signed-apk/rustdesk-${{ env.VERSION }}-${{ matrix.job.arch }}.apk
+            signed-apk/Soporte-Remoto-VS-${{ env.VERSION }}-${{ matrix.job.arch }}.apk
 
   build-rustdesk-android-universal:
     needs: [build-rustdesk-android]
@@ -2064,12 +2092,24 @@ jobs:
           # env.ANDROID_SIGN_TOOL_VERSION is set by Step "Setup sign tool version variable"
           BUILD_TOOLS_VERSION: ${{ env.ANDROID_SIGN_TOOL_VERSION }}
 
+      - name: Prepare branded universal APK download
+        if: env.UPLOAD_ARTIFACT == 'true'
+        shell: bash
+        env:
+          SIGNED_APK: ${{ steps.sign-rustdesk.outputs.signedReleaseFile }}
+        run: |
+          if [ -n "$SIGNED_APK" ]; then
+            cp "$SIGNED_APK" "signed-apk/Soporte-Remoto-VS-${{ env.VERSION }}-universal${{ env.suffix }}.apk"
+          else
+            cp "signed-apk/rustdesk-${{ env.VERSION }}-universal${{ env.suffix }}.apk" "signed-apk/Soporte-Remoto-VS-${{ env.VERSION }}-universal${{ env.suffix }}.apk"
+          fi
+
       - name: Upload Artifacts
         if: env.ANDROID_SIGNING_KEY != null && env.UPLOAD_ARTIFACT == 'true'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: rustdesk-${{ env.VERSION }}-universal.apk
-          path: ${{steps.sign-rustdesk.outputs.signedReleaseFile}}
+          name: Soporte-Remoto-VS-${{ env.VERSION }}-universal.apk
+          path: signed-apk/Soporte-Remoto-VS-${{ env.VERSION }}-universal${{ env.suffix }}.apk
 
       - name: Publish signed apk package
         if: env.ANDROID_SIGNING_KEY != null && env.UPLOAD_ARTIFACT == 'true'
@@ -2078,7 +2118,7 @@ jobs:
           prerelease: true
           tag_name: ${{ env.TAG_NAME }}
           files: |
-            ${{steps.sign-rustdesk.outputs.signedReleaseFile}}
+            signed-apk/Soporte-Remoto-VS-${{ env.VERSION }}-universal${{ env.suffix }}.apk
 
       - name: Publish unsigned apk package
         if: env.ANDROID_SIGNING_KEY == null && env.UPLOAD_ARTIFACT == 'true'
@@ -2087,7 +2127,7 @@ jobs:
           prerelease: true
           tag_name: ${{ env.TAG_NAME }}
           files: |
-            signed-apk/rustdesk-${{ env.VERSION }}-universal${{ env.suffix }}.apk
+            signed-apk/Soporte-Remoto-VS-${{ env.VERSION }}-universal${{ env.suffix }}.apk
 
   build-rustdesk-linux:
     needs: [generate-bridge]
@@ -2504,13 +2544,22 @@ jobs:
 
       - name: Publish debian/rpm package
         if: env.UPLOAD_ARTIFACT == 'true'
+        shell: bash
+        run: |
+          shopt -s nullglob
+          for package in rustdesk-*.deb rustdesk-*.rpm; do
+            cp "$package" "Soporte-Remoto-VS${package#rustdesk}"
+          done
+
+      - name: Publish branded debian/rpm package
+        if: env.UPLOAD_ARTIFACT == 'true'
         uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844 # v1
         with:
           prerelease: true
           tag_name: ${{ env.TAG_NAME }}
           files: |
-            rustdesk-*.deb
-            rustdesk-*.rpm
+            Soporte-Remoto-VS-*.deb
+            Soporte-Remoto-VS-*.rpm
 
       # x86_64 also uploads on a PR (upload-artifact false), where it is the only way to get at the
       # deb that was just built.
@@ -2850,12 +2899,16 @@ jobs:
 
       - name: Publish debian package
         if: env.UPLOAD_ARTIFACT == 'true'
+        shell: bash
+        run: cp "$DEB" "Soporte-Remoto-VS${DEB#rustdesk}"
+
+      - name: Publish branded debian package
+        if: env.UPLOAD_ARTIFACT == 'true'
         uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844 # v1
         with:
           prerelease: true
           tag_name: ${{ env.TAG_NAME }}
-          files: |
-            ${{ env.DEB }}
+          files: Soporte-Remoto-VS-${{ env.VERSION }}-riscv64.deb
 
       - name: Upload deb
         if: always() && env.DEB != ''
@@ -3117,12 +3170,20 @@ jobs:
 
       - name: Publish debian package
         if: env.UPLOAD_ARTIFACT == 'true'
+        shell: bash
+        run: |
+          for name in rustdesk-${{ env.VERSION }}-${{ matrix.job.arch }}-sciter.deb; do
+            cp "$name" "Soporte-Remoto-VS-${{ env.VERSION }}-${{ matrix.job.arch }}-sciter.deb"
+          done
+
+      - name: Publish branded debian package
+        if: env.UPLOAD_ARTIFACT == 'true'
         uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844 # v1
         with:
           prerelease: true
           tag_name: ${{ env.TAG_NAME }}
           files: |
-            rustdesk-${{ env.VERSION }}-${{ matrix.job.arch }}-sciter.deb
+            Soporte-Remoto-VS-${{ env.VERSION }}-${{ matrix.job.arch }}-sciter.deb
 
       - name: Upload deb
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
