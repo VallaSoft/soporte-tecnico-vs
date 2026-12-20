@@ -4,6 +4,8 @@
 .idea
 .DS_Store
 .env
+/server/.env
+/server/data/
 libsciter-gtk.so
 src/ui/inline.rs
 extractor
@@ -15,6 +17,9 @@ src/version.rs
 cert.pfx
 *.bak
 *png
+!flutter/assets/icon.png
+!flutter/assets/logo.png
+!res/vallasoft-logo-source.png
 *svg
 *jpg
 sciter.dll

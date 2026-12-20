@@ -274,12 +274,12 @@ pub fn translate_locale(name: String, locale: &str) -> String {
         if let Some(value) = placeholder_value.as_ref() {
             s = s.replace("{}", &value);
         }
-        if !crate::is_rustdesk() {
+        let app_name = crate::common::get_display_app_name();
+        if app_name != "RustDesk" {
             if s.contains("RustDesk")
                 && !name.starts_with("upgrade_rustdesk_server_pro")
                 && name != "powered_by_me"
             {
-                let app_name = crate::get_app_name();
                 if !app_name.contains("RustDesk") {
                     s = s.replace("RustDesk", &app_name);
                 } else {
@@ -288,7 +288,7 @@ pub fn translate_locale(name: String, locale: &str) -> String {
                     // replacing "RustDesk" within the already-substituted app_name, which would
                     // cause duplication like "RustDesk-Admin" -> "RustDesk-Admin-Admin".
                     //
-                    // app_name only contains alphanumeric and hyphen.
+                    // Preserve an app name that already includes the upstream brand.
                     const PLACEHOLDER: &str = "#A-P-P-N-A-M-E#";
                     if !s.contains(PLACEHOLDER) {
                         s = s.replace(&app_name, PLACEHOLDER);

@@ -1,9 +1,6 @@
-name: Flutter Nightly Build
+name: Compilar instaladores Soporte Remoto VS
 
 on:
-  schedule:
-    # schedule build every night
-    - cron: "0 0 * * *"
   workflow_dispatch:
 
 jobs:
