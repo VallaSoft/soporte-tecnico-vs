@@ -2616,7 +2616,7 @@ jobs:
           shopt -s nullglob
           for package in res/rustdesk-${{ env.VERSION }}*.zst; do
             target="${package##*/}"
-            cp "$package" "Soporte-Remoto-VS${target#rustdesk}"
+            cp "$package" "$RUNNER_TEMP/Soporte-Remoto-VS${target#rustdesk}"
           done
 
       - name: Publish branded archlinux package
@@ -2626,7 +2626,7 @@ jobs:
           prerelease: true
           tag_name: ${{ env.TAG_NAME }}
           files: |
-            Soporte-Remoto-VS-${{ env.VERSION }}*.zst
+            ${{ runner.temp }}/Soporte-Remoto-VS-${{ env.VERSION }}*.zst
 
   # Cross-built on x86_64 against Ubuntu 24.04's riscv64 ports archive, with Flutter 3.44 (the
   # Windows/macOS arm64 source patches, lock diff and bridge) and rustdesk-org's riscv64 engine.
