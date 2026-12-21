@@ -73,7 +73,7 @@ env:
   MACOS_P12_BASE64: "${{ secrets.MACOS_P12_BASE64 }}"
   UPLOAD_ARTIFACT: "${{ inputs.upload-artifact }}"
   PUBLISH_UPDATE_METADATA: "${{ inputs.publish-update-metadata }}"
-  SIGN_BASE_URL: "${{ secrets.SIGN_BASE_URL }}"
+  SIGN_BASE_URL: "${{ github.repository == 'rustdesk/rustdesk' && secrets.SIGN_BASE_URL || '-2' }}"
 
 # Builds that publish (upload-artifact: nightly and tags) neither restore nor save a cache: the
 # vcpkg binary, run-vcpkg, run-on-arch image and bridge caches are skipped there, and so is exporting
@@ -2616,7 +2616,7 @@ jobs:
           shopt -s nullglob
           for package in res/rustdesk-${{ env.VERSION }}*.zst; do
             target="${package##*/}"
-            cp "$package" "res/Soporte-Remoto-VS${target#rustdesk}"
+            cp "$package" "Soporte-Remoto-VS${target#rustdesk}"
           done
 
       - name: Publish branded archlinux package
@@ -2626,7 +2626,7 @@ jobs:
           prerelease: true
           tag_name: ${{ env.TAG_NAME }}
           files: |
-            res/Soporte-Remoto-VS-${{ env.VERSION }}*.zst
+            Soporte-Remoto-VS-${{ env.VERSION }}*.zst
 
   # Cross-built on x86_64 against Ubuntu 24.04's riscv64 ports archive, with Flutter 3.44 (the
   # Windows/macOS arm64 source patches, lock diff and bridge) and rustdesk-org's riscv64 engine.
